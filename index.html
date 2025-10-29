@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Recetas</title>
+    
+    <!-- FAVICON DEBE IR EN EL HEAD -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiM0Mjg1RkYiLz4KPHBhdGggZD0iTTMyIDE2TDM2IDI0TDI4IDI0TDMyIDE2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTI0IDI4TDM0IDI4TDMwIDM2TDI0IDM2TDI0IDI4WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTQwIDI4TDUwIDI4TDQ2IDM2TDQwIDM2TDQwIDI4WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTMwIDQwTDM0IDQwTDM4IDQ4TDI2IDQ4TDMwIDQwWiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cg==">
+    <!-- En el head, después del favicon SVG -->
+<link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <script src="auth.js"></script>
+    <script>
+        // Redirigir según el estado de autenticación
+        document.addEventListener('DOMContentLoaded', function() {
+            if (auth.currentUser) {
+                // Usuario logueado - ir al dashboard
+                if (auth.currentUser.role === 'admin') {
+                    window.location.href = 'admin.html';
+                } else {
+                    window.location.href = 'user-dashboard.html';
+                }
+            } else {
+                // Usuario no logueado - mostrar versión básica
+                window.location.href = 'recipe-generator.html';
+            }
+        });
+    </script>
+</head>
+<body>
+    <img src="img/mahanaym.png" alt="mahanaym" class="logo">
+    <p>Redirigiendo...</p>
+</body>
+</html>

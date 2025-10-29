@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Generador de Recetas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #4CAF50, #FF9800);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-box {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        .login-btn:hover {
+            background: #3d8b40;
+        }
+        
+        .switch-form {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .switch-btn {
+            background: none;
+            border: none;
+            color: #4CAF50;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .switch-btn:hover {
+            color: #3d8b40;
+        }
+        
+        .message {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+        
+        .success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .form-container {
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .password-help {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <!-- Formulario de Login -->
+        <div id="loginFormContainer" class="form-container active">
+            <h2 class="login-title">Iniciar Sesión</h2>
+            <div class="form-group">
+                <label for="loginEmail">Email:</label>
+                <input type="email" id="loginEmail" placeholder="admin@recetas.com" value="admin@recetas.com">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Contraseña:</label>
+                <input type="password" id="loginPassword" placeholder="admin123" value="admin123">
+            </div>
+            <button class="login-btn" id="loginBtn">INGRESAR</button>
+            <div class="switch-form">
+                <p>¿No tienes cuenta? 
+                    <button class="switch-btn" id="showRegisterBtn">Regístrate aquí</button>
+                </p>
+            </div>
+        </div>
+
+        <!-- Formulario de Registro -->
+        <div id="registerFormContainer" class="form-container">
+            <h2 class="login-title">Crear Cuenta</h2>
+            <div class="form-group">
+                <label for="registerName">Nombre completo:</label>
+                <input type="text" id="registerName" placeholder="Tu nombre completo">
+            </div>
+            <div class="form-group">
+                <label for="registerEmail">Email:</label>
+                <input type="email" id="registerEmail" placeholder="tu@email.com">
+            </div>
+            <div class="form-group">
+                <label for="registerPassword">Contraseña:</label>
+                <input type="password" id="registerPassword" placeholder="Mínimo 6 caracteres">
+                <div class="password-help">Mínimo 6 caracteres</div>
+            </div>
+            <div class="form-group">
+                <label for="registerConfirmPassword">Confirmar contraseña:</label>
+                <input type="password" id="registerConfirmPassword" placeholder="Repite tu contraseña">
+            </div>
+            <button class="login-btn" id="registerBtn">CREAR CUENTA</button>
+            <div class="switch-form">
+                <p>¿Ya tienes cuenta? 
+                    <button class="switch-btn" id="showLoginBtn">Inicia sesión aquí</button>
+                </p>
+            </div>
+        </div>
+
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        // ===== INICIALIZACIÓN =====
+        // Crear usuario admin si no existe
+        function inicializarSistema() {
+            if (!localStorage.getItem('recipeUsers')) {
+                const adminUser = {
+                    id: 'admin-' + Date.now(),
+                    name: 'Administrador',
+                    email: 'admin@recetas.com',
+                    password: 'admin123',
+                    role: 'admin',
+                    createdAt: new Date().toISOString()
+                };
+                localStorage.setItem('recipeUsers', JSON.stringify([adminUser]));
+                console.log('Usuario admin creado');
+            }
+        }
+
+        // ===== MOSTRAR/OCULTAR FORMULARIOS =====
+        function mostrarRegistro() {
+            document.getElementById('loginFormContainer').classList.remove('active');
+            document.getElementById('registerFormContainer').classList.add('active');
+            ocultarMensaje();
+        }
+
+        function mostrarLogin() {
+            document.getElementById('registerFormContainer').classList.remove('active');
+            document.getElementById('loginFormContainer').classList.add('active');
+            ocultarMensaje();
+        }
+
+        function ocultarMensaje() {
+            document.getElementById('message').style.display = 'none';
+        }
+
+        function mostrarMensaje(texto, tipo) {
+            const mensaje = document.getElementById('message');
+            mensaje.textContent = texto;
+            mensaje.className = 'message ' + tipo;
+            mensaje.style.display = 'block';
+        }
+
+        // ===== FUNCIÓN DE LOGIN =====
+        function hacerLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                mostrarMensaje('❌ Por favor, completa todos los campos', 'error');
+                return;
+            }
+            
+            const usuarios = JSON.parse(localStorage.getItem('recipeUsers') || '[]');
+            const usuario = usuarios.find(u => u.email === email && u.password === password);
+            
+            if (usuario) {
+                usuario.lastLogin = new Date().toISOString();
+                localStorage.setItem('recipeUsers', JSON.stringify(usuarios));
+                localStorage.setItem('currentUser', JSON.stringify(usuario));
+                
+                mostrarMensaje('✅ ¡Login exitoso! Redirigiendo...', 'success');
+                
+                setTimeout(() => {
+                    if (usuario.role === 'admin') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'user-dashboard.html';
+                    }
+                }, 1500);
+            } else {
+                mostrarMensaje('❌ Email o contraseña incorrectos', 'error');
+            }
+        }
+
+        // ===== FUNCIÓN DE REGISTRO =====
+        function hacerRegistro() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            if (!name || !email || !password || !confirmPassword) {
+                mostrarMensaje('❌ Completa todos los campos', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                mostrarMensaje('❌ Las contraseñas no coinciden', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                mostrarMensaje('❌ La contraseña debe tener al menos 6 caracteres', 'error');
+                return;
+            }
+            
+            const usuarios = JSON.parse(localStorage.getItem('recipeUsers') || '[]');
+            
+            if (usuarios.find(user => user.email === email)) {
+                mostrarMensaje('❌ Este email ya está registrado', 'error');
+                return;
+            }
+            
+            const nuevoUsuario = {
+                id: 'user-' + Date.now(),
+                name: name.trim(),
+                email: email.toLowerCase().trim(),
+                password: password,
+                role: 'user',
+                createdAt: new Date().toISOString()
+            };
+            
+            usuarios.push(nuevoUsuario);
+            localStorage.setItem('recipeUsers', JSON.stringify(usuarios));
+            
+            mostrarMensaje('✅ ¡Cuenta creada! Redirigiendo al login...', 'success');
+            
+            setTimeout(() => {
+                document.getElementById('registerForm').reset();
+                mostrarLogin();
+                document.getElementById('loginEmail').value = email;
+            }, 2000);
+        }
+
+        // ===== CONFIGURAR EVENTOS AL CARGAR LA PÁGINA =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar sistema
+            inicializarSistema();
+            
+            // Configurar botones
+            document.getElementById('loginBtn').onclick = hacerLogin;
+            document.getElementById('registerBtn').onclick = hacerRegistro;
+            document.getElementById('showRegisterBtn').onclick = mostrarRegistro;
+            document.getElementById('showLoginBtn').onclick = mostrarLogin;
+            
+            // También permitir Enter en los campos
+            document.getElementById('loginPassword').onkeypress = function(e) {
+                if (e.key === 'Enter') hacerLogin();
+            };
+            
+            document.getElementById('registerConfirmPassword').onkeypress = function(e) {
+                if (e.key === 'Enter') hacerRegistro();
+            };
+            
+            // Redirigir si ya está logueado
+            const usuarioActual = localStorage.getItem('currentUser');
+            if (usuarioActual) {
+                const usuario = JSON.parse(usuarioActual);
+                if (usuario.role === 'admin') {
+                    window.location.href = 'admin.html';
+                } else {
+                    window.location.href = 'user-dashboard.html';
+                }
+            }
+            
+            console.log('Sistema listo. Botones funcionando.');
+        });
+
+        // ===== BACKUP: También asignar eventos directamente =====
+        // Esto asegura que funcionen incluso si hay problemas con DOMContentLoaded
+        window.onload = function() {
+            document.getElementById('loginBtn').onclick = hacerLogin;
+            document.getElementById('registerBtn').onclick = hacerRegistro;
+            document.getElementById('showRegisterBtn').onclick = mostrarRegistro;
+            document.getElementById('showLoginBtn').onclick = mostrarLogin;
+        };
+    </script>
+</body>
+</html>

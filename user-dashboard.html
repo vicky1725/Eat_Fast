@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Panel - Generador de Recetas</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .user-header {
+            background: linear-gradient(135deg, #4CAF50, #2196F3);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-nav {
+            background: #333;
+            padding: 1rem 2rem;
+        }
+        
+        .user-nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .user-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .user-nav a:hover, .user-nav a.active {
+            background: #4CAF50;
+        }
+        
+        .user-content {
+            padding: 2rem;
+        }
+        
+        .user-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .user-stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .user-stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        
+        .user-stat-label {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        
+        .favorite-recipes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .logout-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Estilos específicos para el generador de recetas en el dashboard */
+        .recipe-generator-section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <header class="user-header">
+        <h1>Mi Panel de Usuario</h1>
+        <div>
+            <span id="userWelcome">Bienvenido, Usuario</span>
+            <button class="logout-btn" id="logoutBtn">Cerrar Sesión</button>
+        </div>
+    </header>
+    
+    <nav class="user-nav">
+        <ul>
+            <li><a href="#dashboard" class="nav-link active" data-tab="dashboard">Resumen</a></li>
+            <li><a href="#history" class="nav-link" data-tab="history">Historial</a></li>
+            <li><a href="#favorites" class="nav-link" data-tab="favorites">Favoritos</a></li>
+            <li><a href="#profile" class="nav-link" data-tab="profile">Perfil</a></li>
+            <li><a href="#recipes" class="nav-link" data-tab="recipes">Generar Recetas</a></li>
+        </ul>
+    </nav>
+    
+    <div class="user-content">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <h2>Mi Actividad</h2>
+            <div class="user-stats">
+                <div class="user-stat-card">
+                    <div class="user-stat-number" id="userRecipesCount">0</div>
+                    <div class="user-stat-label">Recetas Generadas</div>
+                </div>
+                <div class="user-stat-card">
+                    <div class="user-stat-number" id="userFavoritesCount">0</div>
+                    <div class="user-stat-label">Recetas Favoritas</div>
+                </div>
+                <div class="user-stat-card">
+                    <div class="user-stat-number" id="userThisWeek">0</div>
+                    <div class="user-stat-label">Esta Semana</div>
+                </div>
+            </div>
+            
+            <h3>Mis Recetas Recientes</h3>
+            <div class="favorite-recipes" id="recentRecipes">
+                <!-- Las recetas recientes se cargarán aquí -->
+            </div>
+        </div>
+        
+        <!-- History Tab -->
+        <div id="history" class="tab-content">
+            <h2>Mi Historial de Recetas</h2>
+            <div class="table-container">
+                <table id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Receta</th>
+                            <th>Ingredientes Usados</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- El historial se cargará con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Favorites Tab -->
+        <div id="favorites" class="tab-content">
+            <h2>Mis Recetas Favoritas</h2>
+            <div class="favorite-recipes" id="favoriteRecipesContainer">
+                <!-- Las recetas favoritas se cargarán aquí -->
+            </div>
+        </div>
+        
+        <!-- Profile Tab -->
+        <div id="profile" class="tab-content">
+            <h2>Mi Perfil</h2>
+            <div class="section">
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label for="profileName">Nombre:</label>
+                        <input type="text" id="profileName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="profileEmail">Email:</label>
+                        <input type="email" id="profileEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="currentPassword">Contraseña actual (para cambiar):</label>
+                        <input type="password" id="currentPassword">
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">Nueva contraseña:</label>
+                        <input type="password" id="newPassword">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirmar nueva contraseña:</label>
+                        <input type="password" id="confirmPassword">
+                    </div>
+                    <button type="submit" class="search-btn">Actualizar Perfil</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Recipes Tab - GENERADOR DE RECETAS INTEGRADO -->
+        <div id="recipes" class="tab-content">
+            <div class="recipe-generator-section">
+                <h2>Generador de Recetas</h2>
+                <p class="subtitle">Selecciona los ingredientes que tienes disponibles y descubre recetas deliciosas</p>
+                
+                <h3>Selecciona tus ingredientes</h3>
+                <div class="ingredients-grid" id="ingredientsGrid">
+                    <!-- Los ingredientes se cargarán aquí con JavaScript -->
+                </div>
+                <button class="search-btn" id="searchBtn" disabled>Buscar Recetas</button>
+            </div>
+            
+            <div class="recipe-generator-section" id="recipesSection" style="display: none;">
+                <h3>Recetas Sugeridas</h3>
+                <div class="recipes-container" id="recipesContainer">
+                    <!-- Las recetas se cargarán aquí con JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="auth.js"></script>
+<script src="data.js"></script>
+<script src="user-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Recetas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Generador de Recetas</h1>
+        <p class="subtitle">Selecciona tus ingredientes y descubre recetas deliciosas</p>
+        <div style="text-align: center; margin-top: 1rem;">
+            <a href="login.html" class="recipe-link">Iniciar Sesión para guardar tus recetas</a>
+        </div>
+    </header>
+    
+    <div class="container">
+        <section class="section">
+            <h2>Selecciona tus ingredientes</h2>
+            <div class="ingredients-grid" id="ingredientsGrid">
+                <!-- Los ingredientes se cargarán aquí con JavaScript -->
+            </div>
+            <button class="search-btn" id="searchBtn" disabled>Buscar Recetas</button>
+        </section>
+        
+        <section class="section" id="recipesSection" style="display: none;">
+            <h2>Recetas sugeridas</h2>
+            <div class="recipes-container" id="recipesContainer">
+                <!-- Las recetas se cargarán aquí con JavaScript -->
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <p>© 2023 Generador de Recetas Interactivo - <a href="login.html" style="color: white;">Iniciar Sesión para más funciones</a></p>
+    </footer>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
